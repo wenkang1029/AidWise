@@ -1,0 +1,372 @@
+"use client";
+
+import React, { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useMockData } from "@/context/MockDataContext";
+import {
+  Receipt,
+  Upload,
+  Sparkles,
+  RefreshCw,
+  ArrowRight,
+  ShieldCheck,
+  Building2,
+  BadgeCheck,
+  AlertTriangle,
+  XCircle,
+  CheckCircle2,
+  FileCheck,
+  Info
+} from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+
+export default function NgoDisbursementPage() {
+  const router = useRouter();
+  const { campaigns, disbursementRequests } = useMockData();
+  const liveCampaigns = campaigns.filter((c) => c.status === "LIVE");
+
+  const [selectedCampaignId, setSelectedCampaignId] = useState(liveCampaigns[0]?.id || "");
+  const [quotationFile, setQuotationFile] = useState<File | null>(null);
+  const [receiptFile, setReceiptFile] = useState<File | null>(null);
+  const [purpose, setPurpose] = useState("Purchase of HDPE pipes and water distribution pumps");
+
+  const [auditStep, setAuditStep] = useState<"idle" | "processing" | "result">("idle");
+  const [processingStep, setProcessingStep] = useState(0);
+  const [showMismatch, setShowMismatch] = useState(false);
+
+  const processingLogs = [
+    "Reading uploaded quotation document via Gemini Multimodal...",
+    "Extracting vendor details, line items & total amounts...",
+    "Cross-referencing with submitted receipt scans...",
+    "Reconciling against approved campaign sub-goal budget...",
+  ];
+
+  const discrepancies = [
+    { field: "Vendor Name", quotationValue: "Borneo Build Supplies", receiptValue: "Borneo Build Supply Corp" },
+    { field: "HDPE Pipes Quantity", quotationValue: "50 units @ RM 200", receiptValue: "45 units @ RM 220" },
+    { field: "Total Amount", quotationValue: "RM 10,000.00", receiptValue: "RM 10,400.00" },
+  ];
+
+  const loadSampleFiles = () => {
+    setQuotationFile(new File(["q"], "vendor_quotation_borneo_pipes.pdf"));
+    setReceiptFile(new File(["r"], "vendor_receipt_borneo_pipes.pdf"));
+  };
+
+  const handleRunAudit = async () => {
+    if (!quotationFile || !receiptFile) {
+      alert("Please upload both quotation and receipt files.");
+      return;
+    }
+    setAuditStep("processing");
+    setProcessingStep(0);
+    for (let i = 0; i < processingLogs.length; i++) {
+      setProcessingStep(i);
+      await new Promise((r) => setTimeout(r, 1100));
+    }
+    setAuditStep("result");
+  };
+
+  return (
+    <div className="p-6 md:p-10 flex flex-col gap-8 max-w-2xl mx-auto font-sans text-slate-900">
+
+      {/* Header */}
+      <div className="border-b border-slate-100 pb-6">
+        <div className="flex items-center gap-2 mb-1">
+          <Receipt className="w-5 h-5 text-blue-600" />
+          <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">NGO Admin · Fund Release</span>
+        </div>
+        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
+          Fund Disbursement Request
+        </h1>
+        <p className="text-sm text-slate-500 mt-1">
+          Upload a vendor quotation and purchase receipt. Gemini AI will cross-check them before releasing escrow funds.
+        </p>
+      </div>
+
+      {/* Info notice */}
+      <div className="flex items-start gap-3 p-4 bg-blue-50 border border-blue-200 rounded-xl">
+        <Info className="w-4 h-4 text-blue-600 mt-0.5 shrink-0" />
+        <p className="text-xs text-blue-800 font-medium leading-relaxed">
+          <strong>How it works:</strong> The NGO Admin submits a vendor quotation alongside the physical receipt after purchase. Gemini AI autonomously cross-checks both documents. On a MATCH, funds are released automatically. On a MISMATCH, the request is locked and escalated to the Super-Admin for manual review.
+        </p>
+      </div>
+
+      <AnimatePresence mode="wait">
+
+        {/* ── IDLE: Upload ────────────────────────────────── */}
+        {auditStep === "idle" && (
+          <motion.div
+            key="upload"
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -15 }}
+            className="flex flex-col gap-5"
+          >
+            <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col gap-5">
+
+              {/* Campaign selector */}
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Campaign</label>
+                <select
+                  value={selectedCampaignId}
+                  onChange={(e) => setSelectedCampaignId(e.target.value)}
+                  className="w-full"
+                >
+                  {liveCampaigns.map((c) => (
+                    <option key={c.id} value={c.id}>{c.title}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Purpose */}
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Purpose / Description</label>
+                <input
+                  type="text"
+                  value={purpose}
+                  onChange={(e) => setPurpose(e.target.value)}
+                  placeholder="e.g. Purchase of HDPE pipes from Borneo Build Supplies"
+                />
+              </div>
+
+              {/* Quotation upload */}
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0">1</span>
+                  <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">Upload Vendor Quotation</span>
+                </div>
+                <div className="border border-dashed border-slate-300 rounded-xl p-5 flex flex-col items-center gap-2 bg-slate-50 hover:bg-blue-50/30 hover:border-blue-300 transition-colors relative group cursor-pointer">
+                  <input
+                    type="file"
+                    accept=".pdf,image/*,.xlsx"
+                    onChange={(e) => { if (e.target.files?.[0]) setQuotationFile(e.target.files[0]); }}
+                    className="absolute inset-0 opacity-0 cursor-pointer"
+                  />
+                  <Upload className="w-5 h-5 text-slate-400 group-hover:text-blue-500 transition-colors" />
+                  <span className="text-xs font-semibold text-slate-600">
+                    {quotationFile
+                      ? <span className="text-blue-600 font-bold">{quotationFile.name}</span>
+                      : "Drag & drop or click to browse"}
+                  </span>
+                  <span className="text-[10px] text-slate-400">PDF, Excel or image</span>
+                </div>
+              </div>
+
+              {/* Receipt upload */}
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0">2</span>
+                  <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">Upload Purchase Receipt</span>
+                </div>
+                <div className="border border-dashed border-slate-300 rounded-xl p-5 flex flex-col items-center gap-2 bg-slate-50 hover:bg-blue-50/30 hover:border-blue-300 transition-colors relative group cursor-pointer">
+                  <input
+                    type="file"
+                    accept=".pdf,image/*"
+                    onChange={(e) => { if (e.target.files?.[0]) setReceiptFile(e.target.files[0]); }}
+                    className="absolute inset-0 opacity-0 cursor-pointer"
+                  />
+                  <Upload className="w-5 h-5 text-slate-400 group-hover:text-blue-500 transition-colors" />
+                  <span className="text-xs font-semibold text-slate-600">
+                    {receiptFile
+                      ? <span className="text-blue-600 font-bold">{receiptFile.name}</span>
+                      : "Drag & drop or click to browse"}
+                  </span>
+                  <span className="text-[10px] text-slate-400">PDF or image</span>
+                </div>
+              </div>
+
+              {/* Sample helper */}
+              {!quotationFile && (
+                <button
+                  onClick={loadSampleFiles}
+                  className="w-full py-2.5 bg-slate-50 border border-slate-200 text-slate-700 font-bold rounded-xl text-xs uppercase tracking-wider transition-colors hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700"
+                >
+                  Load Sample Documents (Demo)
+                </button>
+              )}
+
+              <button
+                onClick={handleRunAudit}
+                disabled={!quotationFile || !receiptFile}
+                className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs uppercase tracking-wider shadow-md shadow-blue-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <Sparkles className="w-4 h-4" />
+                Submit for AI Audit
+              </button>
+            </div>
+          </motion.div>
+        )}
+
+        {/* ── PROCESSING ──────────────────────────────────── */}
+        {auditStep === "processing" && (
+          <motion.div
+            key="processing"
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -15 }}
+            className="p-6 rounded-2xl bg-white border border-blue-200 shadow-sm flex flex-col gap-5"
+          >
+            <div className="flex items-center gap-2.5 border-b border-slate-100 pb-4">
+              <RefreshCw className="w-4 h-4 text-blue-600 animate-spin" />
+              <h2 className="text-sm font-bold text-slate-800">Gemini AI Audit Engine Running...</h2>
+            </div>
+            <div className="flex flex-col gap-4">
+              {processingLogs.map((log, idx) => {
+                const isDone = idx < processingStep;
+                const isActive = idx === processingStep;
+                return (
+                  <div key={idx} className="flex items-center gap-3">
+                    <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 transition-all ${
+                      isDone ? "bg-green-500 text-white" : isActive ? "bg-blue-600 text-white animate-pulse" : "bg-slate-100 text-slate-400"
+                    }`}>
+                      {isDone ? "✓" : isActive ? "⚙" : "○"}
+                    </div>
+                    <span className={`text-sm ${isActive ? "font-semibold text-slate-900" : isDone ? "text-slate-400 line-through decoration-slate-300" : "text-slate-400"}`}>
+                      {log}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
+
+        {/* ── RESULT ──────────────────────────────────────── */}
+        {auditStep === "result" && (
+          <motion.div
+            key="result"
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="flex flex-col gap-5"
+          >
+            {/* Scenario toggle */}
+            <div className="flex items-center justify-between bg-white rounded-xl p-3 border border-slate-200 shadow-sm">
+              <span className="text-xs font-semibold text-slate-600">Demo Scenario</span>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setShowMismatch(false)}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${!showMismatch ? "bg-green-600 text-white" : "bg-white border border-slate-200 text-slate-500 hover:bg-slate-50"}`}
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" /> MATCH
+                </button>
+                <button
+                  onClick={() => setShowMismatch(true)}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${showMismatch ? "bg-red-600 text-white" : "bg-white border border-slate-200 text-slate-500 hover:bg-slate-50"}`}
+                >
+                  <AlertTriangle className="w-3.5 h-3.5" /> MISMATCH
+                </button>
+              </div>
+            </div>
+
+            {/* Result card */}
+            <div className={`p-6 rounded-2xl bg-white shadow-xl flex flex-col gap-6 border-2 ${showMismatch ? "border-red-200" : "border-green-200"}`}>
+              <div className="flex items-start justify-between border-b border-slate-100 pb-4">
+                <div className="flex flex-col gap-1">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Audit Result</span>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    {showMismatch ? (
+                      <>
+                        <XCircle className="w-5 h-5 text-red-500 shrink-0" />
+                        <span className="text-2xl font-black text-red-600">MISMATCH — LOCKED</span>
+                      </>
+                    ) : (
+                      <>
+                        <ShieldCheck className="w-5 h-5 text-green-600 shrink-0" />
+                        <span className="text-2xl font-black text-green-700">MATCH VERIFIED</span>
+                      </>
+                    )}
+                  </div>
+                  {showMismatch && (
+                    <p className="text-xs text-red-600 font-medium mt-1">
+                      Escalated to Super-Admin for manual override review.
+                    </p>
+                  )}
+                </div>
+                <div className="flex flex-col items-end shrink-0">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">AI Confidence</span>
+                  <span className={`text-3xl font-black leading-none ${showMismatch ? "text-red-500" : "text-blue-600"}`}>
+                    {showMismatch ? "98.6%" : "98.5%"}
+                  </span>
+                </div>
+              </div>
+
+              {/* MATCH cards */}
+              {!showMismatch && (
+                <div className="grid grid-cols-3 gap-3">
+                  {[
+                    { icon: Building2, label: "Vendor Match" },
+                    { icon: BadgeCheck, label: "Amount Match" },
+                    { icon: FileCheck, label: "Line Items" },
+                  ].map(({ icon: Icon, label }) => (
+                    <div key={label} className="p-4 rounded-xl border border-green-200 bg-green-50 flex flex-col gap-1.5">
+                      <Icon className="w-5 h-5 text-green-600" />
+                      <span className="text-xs font-bold text-slate-800 mt-1">{label}</span>
+                      <span className="text-[10px] text-green-700 font-bold uppercase">MATCH</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* MISMATCH table */}
+              {showMismatch && (
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4 text-red-500" />
+                    <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">Discrepancies Detected — Funds Locked</span>
+                  </div>
+                  <div className="rounded-xl border border-red-200 overflow-hidden">
+                    <div className="grid grid-cols-3 bg-red-50 border-b border-red-200 px-4 py-2 text-[10px] font-bold text-red-800 uppercase tracking-wider">
+                      <span>Field</span><span>Quotation</span><span>Receipt</span>
+                    </div>
+                    {discrepancies.map((d, i) => (
+                      <div key={i} className={`grid grid-cols-3 px-4 py-3 text-xs font-medium ${i < discrepancies.length - 1 ? "border-b border-red-100" : ""}`}>
+                        <span className="font-bold text-slate-700">{d.field}</span>
+                        <span className="text-slate-600">{d.quotationValue}</span>
+                        <span className="text-red-600 font-bold">{d.receiptValue}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="text-xs text-slate-500 leading-relaxed">
+                    This request has been locked and a notification sent to the Super-Admin. No funds will be released until a human override is recorded.
+                  </p>
+                </div>
+              )}
+
+              {/* Actions */}
+              <div className="border-t border-slate-100 pt-5 flex flex-col gap-3">
+                {!showMismatch && (
+                  <div className="flex gap-3">
+                    <button
+                      onClick={() => alert("Simulation: Disbursement approved. Funds released to vendor account and logged to the public audit ledger.")}
+                      className="flex-1 py-3 bg-green-600 hover:bg-green-700 text-white rounded-xl text-xs font-bold shadow-md transition-all uppercase tracking-wider"
+                    >
+                      Approve & Release Funds
+                    </button>
+                  </div>
+                )}
+                {showMismatch && (
+                  <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 font-medium">
+                    ⚠ A Super-Admin must log in to the Admin Dashboard to review and override this locked disbursement.
+                  </div>
+                )}
+                <button
+                  onClick={() => router.push("/impact")}
+                  className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md shadow-blue-500/20 transition-all flex items-center justify-center gap-2 uppercase tracking-wider group"
+                >
+                  <span>View Public Impact Ledger</span>
+                  <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+                </button>
+                <button
+                  onClick={() => { setAuditStep("idle"); setQuotationFile(null); setReceiptFile(null); setShowMismatch(false); }}
+                  className="w-full py-2 text-xs font-bold text-slate-400 hover:text-slate-700 transition-colors uppercase tracking-wider"
+                >
+                  Submit Another Request
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
