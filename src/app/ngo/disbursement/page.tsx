@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useMockData } from "@/context/MockDataContext";
 import {
@@ -16,19 +16,58 @@ import {
   XCircle,
   CheckCircle2,
   FileCheck,
-  Info
+  Info,
+  Coins
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function NgoDisbursementPage() {
   const router = useRouter();
-  const { campaigns, disbursementRequests } = useMockData();
+  const { campaigns, disbursementRequests, releaseCampaignFunds } = useMockData();
   const liveCampaigns = campaigns.filter((c) => c.status === "LIVE");
 
   const [selectedCampaignId, setSelectedCampaignId] = useState(liveCampaigns[0]?.id || "");
+  const [requestAmount, setRequestAmount] = useState<number>(10000);
   const [quotationFile, setQuotationFile] = useState<File | null>(null);
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [purpose, setPurpose] = useState("Purchase of HDPE pipes and water distribution pumps");
+
+  const selectedCampaign = useMemo(() => {
+    return campaigns.find(c => c.id === selectedCampaignId);
+  }, [campaigns, selectedCampaignId]);
+
+  const campaignBalances = useMemo(() => {
+    if (!selectedCampaign) {
+      return { 
+        totalRaised: 0, 
+        totalOffline: 0, 
+        totalOnline: 0, 
+        totalDisbursed: 0, 
+        remainingOffline: 0, 
+        remainingOnline: 0, 
+        availableDisburse: 0 
+      };
+    }
+    const totalRaised = selectedCampaign.raisedAmount;
+    const totalOffline = selectedCampaign.donationList
+      .filter(d => d.channel === "OFFLINE_CASH")
+      .reduce((sum, d) => sum + d.amount, 0);
+    const totalOnline = totalRaised - totalOffline;
+    const totalDisbursed = selectedCampaign.auditLedger.reduce((sum, entry) => sum + entry.amount, 0);
+    const remainingOffline = Math.max(0, totalOffline - totalDisbursed);
+    const remainingOnline = Math.max(0, totalOnline - Math.max(0, totalDisbursed - totalOffline));
+    const availableDisburse = remainingOffline + remainingOnline;
+
+    return {
+      totalRaised,
+      totalOffline,
+      totalOnline,
+      totalDisbursed,
+      remainingOffline,
+      remainingOnline,
+      availableDisburse
+    };
+  }, [selectedCampaign]);
 
   const [auditStep, setAuditStep] = useState<"idle" | "processing" | "result">("idle");
   const [processingStep, setProcessingStep] = useState(0);
@@ -118,6 +157,32 @@ export default function NgoDisbursementPage() {
                 </select>
               </div>
 
+              {/* Dynamic Balance Breakdown Card */}
+              {selectedCampaign && (
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col gap-3 font-semibold">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] text-slate-400 uppercase tracking-wider font-extrabold">Available Disburse Amount</span>
+                    <span className="text-base font-black text-blue-700">
+                      RM {campaignBalances.availableDisburse.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-200">
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-[9px] text-slate-400 uppercase tracking-wider font-extrabold">Escrow Wallet (Online)</span>
+                      <span className="text-xs font-black text-slate-700">
+                        RM {campaignBalances.remainingOnline.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-[9px] text-slate-400 uppercase tracking-wider font-extrabold">Offline Cash (Liability)</span>
+                      <span className="text-xs font-black text-amber-700">
+                        RM {campaignBalances.remainingOffline.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {/* Purpose */}
               <div className="flex flex-col gap-1.5">
                 <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Purpose / Description</label>
@@ -127,6 +192,25 @@ export default function NgoDisbursementPage() {
                   onChange={(e) => setPurpose(e.target.value)}
                   placeholder="e.g. Purchase of HDPE pipes from Borneo Build Supplies"
                 />
+              </div>
+
+              {/* Requested Invoice Amount */}
+              <div className="flex flex-col gap-1.5">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Requested Invoice Amount (RM)</label>
+                <input
+                  type="number"
+                  required
+                  value={requestAmount}
+                  onChange={(e) => setRequestAmount(Math.max(0, Number(e.target.value)))}
+                  placeholder="e.g. 10000"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:border-blue-500 text-slate-900 font-bold"
+                />
+                {requestAmount > campaignBalances.availableDisburse && (
+                  <div className="flex items-center gap-1.5 p-3 rounded-xl bg-rose-55 border border-rose-200 text-[10px] text-rose-800 font-bold uppercase tracking-wider mt-1">
+                    <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600" />
+                    <span>Amount exceeds available campaign disburse balance!</span>
+                  </div>
+                )}
               </div>
 
               {/* Quotation upload */}
@@ -187,7 +271,7 @@ export default function NgoDisbursementPage() {
 
               <button
                 onClick={handleRunAudit}
-                disabled={!quotationFile || !receiptFile}
+                disabled={!quotationFile || !receiptFile || requestAmount <= 0 || requestAmount > campaignBalances.availableDisburse}
                 className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs uppercase tracking-wider shadow-md shadow-blue-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Sparkles className="w-4 h-4" />
@@ -292,18 +376,64 @@ export default function NgoDisbursementPage() {
 
               {/* MATCH cards */}
               {!showMismatch && (
-                <div className="grid grid-cols-3 gap-3">
-                  {[
-                    { icon: Building2, label: "Vendor Match" },
-                    { icon: BadgeCheck, label: "Amount Match" },
-                    { icon: FileCheck, label: "Line Items" },
-                  ].map(({ icon: Icon, label }) => (
-                    <div key={label} className="p-4 rounded-xl border border-green-200 bg-green-50 flex flex-col gap-1.5">
-                      <Icon className="w-5 h-5 text-green-600" />
-                      <span className="text-xs font-bold text-slate-800 mt-1">{label}</span>
-                      <span className="text-[10px] text-green-700 font-bold uppercase">MATCH</span>
+                <div className="flex flex-col gap-4">
+                  <div className="grid grid-cols-3 gap-3">
+                    {[
+                      { icon: Building2, label: "Vendor Match" },
+                      { icon: BadgeCheck, label: "Amount Match" },
+                      { icon: FileCheck, label: "Line Items" },
+                    ].map(({ icon: Icon, label }) => (
+                      <div key={label} className="p-4 rounded-xl border border-green-200 bg-green-50 flex flex-col gap-1.5">
+                        <Icon className="w-5 h-5 text-green-600" />
+                        <span className="text-xs font-bold text-slate-800 mt-1">{label}</span>
+                        <span className="text-[10px] text-green-700 font-bold uppercase">MATCH</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Drawdown Allocation breakdown */}
+                  <div className="p-5 rounded-xl border border-blue-200 bg-blue-50/50 flex flex-col gap-3 font-semibold">
+                    <div className="flex items-center gap-2 border-b border-blue-100 pb-2">
+                      <Coins className="w-4 h-4 text-blue-600" />
+                      <span className="text-xs font-extrabold text-blue-900 uppercase tracking-wider">Cash-First Drawdown Allocation</span>
                     </div>
-                  ))}
+
+                    <div className="flex flex-col gap-1">
+                      <span className="text-[9px] text-slate-400 uppercase tracking-widest font-extrabold">Total Disbursing</span>
+                      <span className="text-xl font-black text-slate-900">
+                        RM {requestAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+
+                    {/* Progress visual */}
+                    <div className="w-full h-3 rounded-full bg-slate-100 overflow-hidden flex">
+                      <div 
+                        style={{ width: `${(Math.min(requestAmount, campaignBalances.remainingOffline) / requestAmount) * 100}%` }} 
+                        className="bg-amber-500 h-full transition-all"
+                      />
+                      <div 
+                        style={{ width: `${(Math.max(0, requestAmount - campaignBalances.remainingOffline) / requestAmount) * 100}%` }} 
+                        className="bg-blue-600 h-full transition-all"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-[9px] text-slate-450 uppercase tracking-wider font-extrabold">Drawn from Offline Liability</span>
+                        <span className="text-sm font-black text-amber-700">
+                          RM {Math.min(requestAmount, campaignBalances.remainingOffline).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                        </span>
+                        <span className="text-[9px] text-slate-400 font-medium">Exhausts physical cash first</span>
+                      </div>
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-[9px] text-slate-455 uppercase tracking-wider font-extrabold">Drawn from Escrow (Online)</span>
+                        <span className="text-sm font-black text-blue-700">
+                          RM {Math.max(0, requestAmount - campaignBalances.remainingOffline).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                        </span>
+                        <span className="text-[9px] text-slate-400 font-medium">Transferred from platform escrow</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               )}
 
@@ -337,10 +467,17 @@ export default function NgoDisbursementPage() {
                 {!showMismatch && (
                   <div className="flex gap-3">
                     <button
-                      onClick={() => alert("Simulation: Disbursement approved. Funds released to vendor account and logged to the public audit ledger.")}
+                      onClick={() => {
+                        releaseCampaignFunds(selectedCampaignId, requestAmount, purpose);
+                        alert(`Disbursement of RM ${requestAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })} approved. Drawdown rules applied:\n- Offline Cash: RM ${Math.min(requestAmount, campaignBalances.remainingOffline).toLocaleString()}\n- Platform Escrow: RM ${Math.max(0, requestAmount - campaignBalances.remainingOffline).toLocaleString()}`);
+                        setAuditStep("idle");
+                        setQuotationFile(null);
+                        setReceiptFile(null);
+                        setShowMismatch(false);
+                      }}
                       className="flex-1 py-3 bg-green-600 hover:bg-green-700 text-white rounded-xl text-xs font-bold shadow-md transition-all uppercase tracking-wider"
                     >
-                      Approve & Release Funds
+                      Release Fund
                     </button>
                   </div>
                 )}

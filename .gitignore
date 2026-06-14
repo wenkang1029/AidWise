@@ -43,3 +43,9 @@ next-env.d.ts
 # documentation & binaries
 *.pdf
 
+
+# Local Dev Docs
+CLAUDE.md
+AGENTS.md
+prototype_spec.md
+prototype_structure.md

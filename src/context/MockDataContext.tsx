@@ -112,6 +112,7 @@ interface MockDataContextType {
   overrideDisbursementRequest: (id: string, justification: string) => void;
   addOfflineCashBatch: (campaignId: string, rows: Array<{ donorName: string; amount: number; date: string; receiptName: string }>) => Promise<{ success: boolean; errors: string[] }>;
   publishImpactReport: (campaignId: string, details: { familiesHelped: number; photos: string[]; notes: string }) => void;
+  releaseCampaignFunds: (campaignId: string, amount: number, purpose: string) => void;
   resetAllData: () => void;
 }
 
@@ -638,6 +639,32 @@ export function MockDataProvider({ children }: { children: React.ReactNode }) {
     saveCampaigns(updated);
   };
 
+  const releaseCampaignFunds = (campaignId: string, amount: number, purpose: string) => {
+    const updated = campaigns.map((c) => {
+      if (c.id === campaignId) {
+        const ledgerEntry: AuditLedgerEntry = {
+          id: `al-${Date.now()}`,
+          disbursementRequestId: `req-${Date.now()}`,
+          campaignId,
+          amount,
+          vendorName: "Borneo Build Supplies",
+          purpose,
+          aiConfidence: 0.985,
+          approvalType: "AI_AUTO",
+          approverName: "AidWise AI Audit",
+          receiptThumbnailUrl: "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&q=80&w=200",
+          publishedAt: new Date().toISOString().replace("T", " ").substring(0, 19)
+        };
+        return {
+          ...c,
+          auditLedger: [...c.auditLedger, ledgerEntry]
+        };
+      }
+      return c;
+    });
+    saveCampaigns(updated);
+  };
+
   const resetAllData = () => {
     localStorage.removeItem("aidwise_role");
     localStorage.removeItem("aidwise_ngo");
@@ -667,6 +694,7 @@ export function MockDataProvider({ children }: { children: React.ReactNode }) {
         overrideDisbursementRequest,
         addOfflineCashBatch,
         publishImpactReport,
+        releaseCampaignFunds,
         resetAllData
       }}
     >

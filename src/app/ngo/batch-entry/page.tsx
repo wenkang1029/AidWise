@@ -31,6 +31,31 @@ export default function NgoBatchEntryPage() {
     return campaigns.filter(c => c.status === "LIVE");
   }, [campaigns]);
 
+  const selectedCampaign = useMemo(() => {
+    return campaigns.find(c => c.id === selectedCampaignId);
+  }, [campaigns, selectedCampaignId]);
+
+  const campaignStats = useMemo(() => {
+    if (!selectedCampaign) return null;
+    const totalOffline = selectedCampaign.donationList
+      .filter(d => d.channel === "OFFLINE_CASH")
+      .reduce((sum, d) => sum + d.amount, 0);
+    const totalOnline = selectedCampaign.raisedAmount - totalOffline;
+    const offlinePercentage = selectedCampaign.raisedAmount > 0 
+      ? (totalOffline / selectedCampaign.raisedAmount) * 100 
+      : 0;
+    const onlinePercentage = selectedCampaign.raisedAmount > 0 
+      ? (totalOnline / selectedCampaign.raisedAmount) * 100 
+      : 0;
+    return {
+      totalRaised: selectedCampaign.raisedAmount,
+      totalOffline,
+      totalOnline,
+      offlinePercentage,
+      onlinePercentage
+    };
+  }, [selectedCampaign]);
+
   // Table rows state
   const [rows, setRows] = useState<BatchRow[]>([
     { donorName: "", amount: "", date: "", receiptName: "" }
@@ -293,6 +318,70 @@ export default function NgoBatchEntryPage() {
 
         {/* Sync Log Monitor (Col span 1) */}
         <div className="flex flex-col gap-6">
+          {selectedCampaign && campaignStats && (
+            <div className="p-6 rounded-2xl bg-white border border-blue-200 shadow-sm flex flex-col gap-4">
+              <h2 className="font-extrabold text-xs uppercase tracking-wider text-slate-400 flex items-center gap-2 pb-2 border-b border-slate-100">
+                <Coins className="w-4 h-4 text-blue-500" />
+                Fund Breakdown & Liability
+              </h2>
+              
+              <div className="flex flex-col gap-1">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Collected Funds</span>
+                <span className="text-2xl font-black text-slate-900">
+                  RM {campaignStats.totalRaised.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </span>
+              </div>
+
+              {/* Progress Bar Split */}
+              <div className="w-full h-3 rounded-full bg-slate-100 overflow-hidden flex">
+                <div 
+                  style={{ width: `${campaignStats.onlinePercentage}%` }} 
+                  className="bg-blue-600 h-full transition-all duration-500"
+                  title={`Platform Donations: ${campaignStats.onlinePercentage.toFixed(1)}%`}
+                />
+                <div 
+                  style={{ width: `${campaignStats.offlinePercentage}%` }} 
+                  className="bg-amber-500 h-full transition-all duration-500"
+                  title={`Offline Cash Liability: ${campaignStats.offlinePercentage.toFixed(1)}%`}
+                />
+              </div>
+
+              {/* Legend & Amounts */}
+              <div className="grid grid-cols-2 gap-4 mt-1">
+                <div className="flex flex-col gap-0.5">
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-2 h-2 rounded bg-blue-600 shrink-0" />
+                    <span className="text-[9px] font-bold text-slate-500 uppercase tracking-wider">Platform</span>
+                  </div>
+                  <span className="text-xs font-extrabold text-slate-800">
+                    RM {campaignStats.totalOnline.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                  </span>
+                  <span className="text-[9px] text-slate-400 font-semibold uppercase">
+                    {campaignStats.onlinePercentage.toFixed(1)}% Escrow
+                  </span>
+                </div>
+
+                <div className="flex flex-col gap-0.5">
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-2 h-2 rounded bg-amber-500 shrink-0" />
+                    <span className="text-[9px] font-bold text-slate-500 uppercase tracking-wider">Offline Cash</span>
+                  </div>
+                  <span className="text-xs font-extrabold text-slate-800">
+                    RM {campaignStats.totalOffline.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                  </span>
+                  <span className="text-[9px] text-amber-600 font-bold uppercase">
+                    {campaignStats.offlinePercentage.toFixed(1)}% Liability
+                  </span>
+                </div>
+              </div>
+
+              <div className="bg-amber-50/70 p-3.5 rounded-xl border border-amber-200/50 text-[10px] text-slate-700 leading-relaxed font-semibold">
+                <span className="text-amber-700 font-bold block mb-0.5">🛡️ Offline Cash Liability Protocol</span>
+                Offline cash batch entries are logged as physical cash liabilities. Under the Cash-First Drawdown protocol, future disbursements will draw from this offline liability first before releasing any digital escrow funds.
+              </div>
+            </div>
+          )}
+
           <div className="p-6 rounded-2xl bg-white border border-blue-200 shadow-sm min-h-[350px] flex flex-col">
             <h2 className="font-extrabold text-xs uppercase tracking-wider text-slate-400 mb-4 flex items-center gap-2 pb-2 border-b border-slate-100">
               <Coins className="w-4 h-4 text-blue-500" />
