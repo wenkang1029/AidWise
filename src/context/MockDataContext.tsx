@@ -640,11 +640,12 @@ export function MockDataProvider({ children }: { children: React.ReactNode }) {
   };
 
   const releaseCampaignFunds = (campaignId: string, amount: number, purpose: string) => {
+    const reqId = `req-${Date.now()}`;
     const updated = campaigns.map((c) => {
       if (c.id === campaignId) {
         const ledgerEntry: AuditLedgerEntry = {
           id: `al-${Date.now()}`,
-          disbursementRequestId: `req-${Date.now()}`,
+          disbursementRequestId: reqId,
           campaignId,
           amount,
           vendorName: "Borneo Build Supplies",
@@ -663,6 +664,23 @@ export function MockDataProvider({ children }: { children: React.ReactNode }) {
       return c;
     });
     saveCampaigns(updated);
+
+    const newRequest: DisbursementRequest = {
+      id: reqId,
+      campaignId,
+      subGoalId: "sg-1",
+      amount,
+      purpose,
+      quotationUrl: "vendor_quotation_borneo_pipes.pdf",
+      receiptUrl: "vendor_receipt_borneo_pipes.pdf",
+      status: "APPROVED" as const,
+      geminiStatus: "MATCH" as const,
+      geminiConfidence: 0.985,
+      geminiDiscrepancies: null,
+      approvedBy: "AI_AUTO",
+      approvedAt: new Date().toISOString()
+    };
+    saveDisbursements([...disbursementRequests, newRequest]);
   };
 
   const resetAllData = () => {

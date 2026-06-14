@@ -61,13 +61,13 @@ export default function NgoDashboardPage() {
       href: "/ngo/disbursement",
     },
     {
-      id: "impact",
+      id: "publish-report",
       step: "04",
-      label: "View Impact",
-      desc: "Publish verified public ledger report",
-      completed: false,
+      label: "Publish Report",
+      desc: "Log spend summary & photos to public ledger",
+      completed: campaigns.some((c) => c.impactReport && c.impactReport.published),
       active: disbursementRequests.some((r) => r.status === "APPROVED"),
-      href: "/impact",
+      href: "/ngo/publish-report",
     },
   ];
 
@@ -249,10 +249,10 @@ export default function NgoDashboardPage() {
                   bg: "bg-amber-50",
                 },
                 {
-                  href: "/impact",
-                  icon: BarChart3,
-                  label: "Impact Ledger",
-                  desc: "Public audit report",
+                  href: "/ngo/publish-report",
+                  icon: FileCheck,
+                  label: "Publish Report",
+                  desc: "Log spend summary and photos to ledger",
                   color: "text-green-600",
                   bg: "bg-green-50",
                 },
