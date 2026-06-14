@@ -124,14 +124,14 @@ export default function NgoCampaignBuilderPage() {
   }));
 
   return (
-    <div className="p-6 md:p-10 flex flex-col gap-8 max-w-2xl mx-auto font-sans text-slate-900">
+    <div className="p-4 md:p-6 flex flex-col gap-5 max-w-5xl mx-auto font-sans text-slate-900">
       
       {/* Header */}
-      <div className="border-b border-slate-100 pb-6">
-        <h1 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 to-blue-900 bg-clip-text text-transparent">
+      <div className="border-b border-slate-100 pb-4">
+        <h1 className="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 to-blue-900 bg-clip-text text-transparent">
           NGO Campaign Builder
         </h1>
-        <p className="text-sm text-slate-500 mt-1">
+        <p className="text-xs text-slate-500 mt-0.5">
           Create budget allocations, set transparency escrow configurations, and launch social causes.
         </p>
       </div>
@@ -143,215 +143,244 @@ export default function NgoCampaignBuilderPage() {
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -15 }}
-            className="flex flex-col gap-6"
+            className="w-full"
           >
-            <form onSubmit={handleSubmit} className="p-6 rounded-2xl bg-white border border-blue-200 shadow-sm flex flex-col gap-5">
+            <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               
-              {/* Campaign Inputs */}
-              <div className="flex flex-col gap-4">
-                <div className="flex flex-col gap-1">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    Campaign Title
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    className="px-3.5 py-2 rounded-xl border border-blue-200 bg-white text-sm focus:outline-none focus:border-blue-500 text-slate-900"
-                    placeholder="Sabah Clean Water Project"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    Description
-                  </label>
-                  <textarea
-                    required
-                    rows={3}
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    className="px-3.5 py-2 rounded-xl border border-blue-200 bg-white text-sm focus:outline-none focus:border-blue-500 text-slate-900 resize-none"
-                    placeholder="Provide details about campaign impact objectives..."
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    Target Amount (RM)
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    value={targetAmount}
-                    onChange={(e) => setTargetAmount(Number(e.target.value))}
-                    className="px-3.5 py-2 rounded-xl border border-blue-200 bg-white text-sm focus:outline-none focus:border-blue-500 text-slate-900"
-                  />
-                </div>
-
-                {/* Cover Upload */}
-                <div className="flex flex-col gap-1">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    Cover Upload
-                  </label>
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => {
-                        if (e.target.files?.[0]) setCoverFile(e.target.files[0]);
-                      }}
-                      className="hidden"
-                      id="cover-upload"
-                    />
-                    <label 
-                      htmlFor="cover-upload"
-                      className="cursor-pointer px-4 py-2 border border-blue-200 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors flex items-center gap-1.5"
-                    >
-                      <Upload className="w-4 h-4 text-blue-600" />
-                      Choose File
+              {/* Left Column: Form Details */}
+              <div className="p-5 rounded-2xl bg-white border border-blue-200 shadow-sm flex flex-col gap-4">
+                <h2 className="font-extrabold text-xs uppercase tracking-wider text-slate-800 border-b border-slate-100 pb-2 mb-1">
+                  Campaign Information
+                </h2>
+                
+                {/* Campaign Inputs */}
+                <div className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                      Campaign Title
                     </label>
-                    <span className="text-xs text-slate-500 font-medium">
-                      {coverFile ? coverFile.name : "default_cover.jpg (using fallback URL)"}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Budget Upload */}
-                <div className="flex flex-col gap-1">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    Budget Upload
-                  </label>
-                  <div className="border border-dashed border-blue-200 rounded-xl p-5 flex flex-col items-center justify-center gap-2 bg-blue-50/5 relative group">
                     <input
-                      type="file"
-                      accept=".xlsx,.xls,.pdf"
-                      onChange={(e) => {
-                        if (e.target.files?.[0]) setBudgetFile(e.target.files[0]);
-                      }}
-                      className="absolute inset-0 opacity-0 cursor-pointer"
+                      type="text"
+                      required
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      className="px-3.5 py-2 rounded-xl border border-blue-200 bg-white text-xs focus:outline-none focus:border-blue-500 text-slate-900"
+                      placeholder="Sabah Clean Water Project"
                     />
-                    <Upload className="w-5 h-5 text-blue-500 group-hover:scale-105 transition-transform" />
-                    <span className="text-xs font-bold text-slate-800">
-                      {budgetFile ? budgetFile.name : "Drag & drop excel budget sheet or browse"}
-                    </span>
-                    {!budgetFile && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setBudgetFile(new File(["budget"], "sabah_water_budget.xlsx"));
-                        }}
-                        className="mt-1 text-[10px] font-bold uppercase tracking-wider text-white bg-blue-600 hover:bg-blue-700 px-3 py-1.5 rounded-lg relative z-10 shadow-sm"
-                      >
-                        Use Sample Budget
-                      </button>
-                    )}
                   </div>
-                </div>
-              </div>
 
-              {/* Generate Allocation Button */}
-              {!hasAllocations && (
-                <button
-                  type="button"
-                  onClick={handleGenerateAllocation}
-                  disabled={isParsing || !budgetFile}
-                  className="w-full py-3 bg-gradient-to-r from-blue-600 to-teal-500 hover:from-blue-700 hover:to-teal-600 text-white rounded-xl text-xs font-bold shadow-md transition-all flex items-center justify-center gap-1.5 uppercase tracking-wider disabled:opacity-50"
-                >
-                  {isParsing ? (
-                    <>
-                      <RefreshCw className="w-4 h-4 animate-spin" />
-                      <span>Parsing Budget Sheet...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="w-4 h-4" />
-                      <span>Generate Allocation</span>
-                    </>
-                  )}
-                </button>
-              )}
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                      Description
+                    </label>
+                    <textarea
+                      required
+                      rows={2}
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      className="px-3.5 py-2 rounded-xl border border-blue-200 bg-white text-xs focus:outline-none focus:border-blue-500 text-slate-900 resize-none leading-relaxed"
+                      placeholder="Provide details about campaign objectives..."
+                    />
+                  </div>
 
-              {/* Output Allocation Results */}
-              {hasAllocations && (
-                <div className="border-t border-slate-100 pt-5 mt-3 flex flex-col gap-6">
-                  
-                  {/* Recharts Pie Chart representation */}
-                  <div className="flex flex-col md:flex-row items-center gap-6 bg-slate-50 p-4 rounded-2xl border border-slate-200">
-                    <div className="w-32 h-32 shrink-0">
-                      {isMounted && (
-                        <ResponsiveContainer width="100%" height="100%">
-                          <PieChart>
-                            <Pie
-                              data={chartData}
-                              cx="50%"
-                              cy="50%"
-                              innerRadius={28}
-                              outerRadius={45}
-                              paddingAngle={3}
-                              dataKey="value"
-                            >
-                              {chartData.map((entry, idx) => (
-                                <Cell key={`cell-${idx}`} fill={entry.color} />
-                              ))}
-                            </Pie>
-                          </PieChart>
-                        </ResponsiveContainer>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                      Target Amount (RM)
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      value={targetAmount}
+                      onChange={(e) => setTargetAmount(Number(e.target.value))}
+                      className="px-3.5 py-2 rounded-xl border border-blue-200 bg-white text-xs focus:outline-none focus:border-blue-500 text-slate-900 font-bold"
+                    />
+                  </div>
+
+                  {/* Cover Upload */}
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                      Cover Upload
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          if (e.target.files?.[0]) setCoverFile(e.target.files[0]);
+                        }}
+                        className="hidden"
+                        id="cover-upload"
+                      />
+                      <label 
+                        htmlFor="cover-upload"
+                        className="cursor-pointer px-3 py-1.5 border border-blue-200 rounded-xl text-[10px] font-bold text-slate-700 hover:bg-slate-50 transition-colors flex items-center gap-1.5"
+                      >
+                        <Upload className="w-3.5 h-3.5 text-blue-600" />
+                        Choose File
+                      </label>
+                      <span className="text-[10px] text-slate-550 font-semibold truncate max-w-[200px]">
+                        {coverFile ? coverFile.name : "default_cover.jpg (using fallback URL)"}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Budget Upload */}
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                      Budget Upload
+                    </label>
+                    <div className="border border-dashed border-blue-200 rounded-xl p-4 flex flex-col items-center justify-center gap-1.5 bg-blue-50/5 relative group">
+                      <input
+                        type="file"
+                        accept=".xlsx,.xls,.pdf"
+                        onChange={(e) => {
+                          if (e.target.files?.[0]) setBudgetFile(e.target.files[0]);
+                        }}
+                        className="absolute inset-0 opacity-0 cursor-pointer"
+                      />
+                      <Upload className="w-4 h-4 text-blue-500 group-hover:scale-105 transition-transform" />
+                      <span className="text-[10px] font-bold text-slate-800 text-center truncate max-w-full">
+                        {budgetFile ? budgetFile.name : "Drag & drop budget sheet or browse"}
+                      </span>
+                      {!budgetFile && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setBudgetFile(new File(["budget"], "sabah_water_budget.xlsx"));
+                          }}
+                          className="mt-1 text-[9px] font-bold uppercase tracking-wider text-white bg-blue-600 hover:bg-blue-700 px-2.5 py-1.5 rounded-lg relative z-10 shadow-sm"
+                        >
+                          Use Sample Budget
+                        </button>
                       )}
                     </div>
+                  </div>
+                </div>
 
-                    <div className="flex flex-col gap-1.5">
-                      <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                        AI Spend Splits Config
-                      </span>
-                      <span className="text-[10px] text-slate-500 leading-relaxed font-medium">
-                        Budget structure converted into smart contract escrow sub-goals. Adjust values proportionally.
+                {/* Generate Allocation Button */}
+                {!hasAllocations && (
+                  <button
+                    type="button"
+                    onClick={handleGenerateAllocation}
+                    disabled={isParsing || !budgetFile}
+                    className="w-full py-2.5 bg-gradient-to-r from-blue-600 to-teal-500 hover:from-blue-700 hover:to-teal-600 text-white rounded-xl text-xs font-bold shadow-md transition-all flex items-center justify-center gap-1.5 uppercase tracking-wider disabled:opacity-50 mt-2"
+                  >
+                    {isParsing ? (
+                      <>
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                        <span>Parsing Budget Sheet...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>Generate Allocation</span>
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
+
+              {/* Right Column: Output Allocation Results or Waiting placeholder */}
+              <div className="flex flex-col gap-4">
+                {!hasAllocations ? (
+                  <div className="p-6 rounded-2xl bg-white border border-blue-100 shadow-sm flex flex-col items-center justify-center text-center gap-4 min-h-[380px] flex-1">
+                    <div className="p-3.5 bg-blue-50 text-blue-500 rounded-full">
+                      <Sparkles className="w-6 h-6 animate-pulse" />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <span className="text-xs font-bold text-slate-700">Awaiting Budget Sheet Analysis</span>
+                      <span className="text-[10px] text-slate-400 font-semibold max-w-xs leading-normal">
+                        Upload your budget document and click "Generate Allocation" to parse goals into AI Spend escrow categories.
                       </span>
                     </div>
                   </div>
-
-                  {/* 4 Cards: Water, Education, Health, Operations */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {subGoals.map((sg, idx) => {
-                      const IconComponent = ICONS[idx % ICONS.length];
-                      return (
-                        <div key={sg.id} className="p-4 rounded-xl border border-blue-150 bg-white flex flex-col gap-2.5 shadow-sm">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-1.5">
-                              <div className="p-1.5 rounded-lg bg-blue-50 text-blue-600">
-                                <IconComponent className="w-4 h-4" />
-                              </div>
-                              <span className="text-xs font-bold text-slate-800">{sg.name}</span>
-                            </div>
-                            <span className="text-xs font-black text-slate-900">
-                              {sg.percentage.toFixed(1)}% (RM {sg.amount.toLocaleString()})
-                            </span>
-                          </div>
-
-                          <input
-                            type="range"
-                            min="0"
-                            max="100"
-                            step="0.5"
-                            value={sg.percentage}
-                            onChange={(e) => handleSliderChange(sg.id, Number(e.target.value))}
-                            className="w-full accent-blue-600 cursor-ew-resize bg-blue-100 h-1.5 rounded-lg outline-none"
-                          />
+                ) : (
+                  <div className="p-5 rounded-2xl bg-white border border-blue-200 shadow-sm flex flex-col gap-4 h-full justify-between">
+                    <div className="flex flex-col gap-4">
+                      <h2 className="font-extrabold text-xs uppercase tracking-wider text-slate-800 border-b border-slate-100 pb-2">
+                        AI Spend Escrow Splits
+                      </h2>
+                      
+                      {/* Recharts Pie Chart representation */}
+                      <div className="flex items-center gap-4 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                        <div className="w-16 h-16 shrink-0">
+                          {isMounted && (
+                            <ResponsiveContainer width="100%" height="100%">
+                              <PieChart>
+                                <Pie
+                                  data={chartData}
+                                  cx="50%"
+                                  cy="50%"
+                                  innerRadius={15}
+                                  outerRadius={28}
+                                  paddingAngle={3}
+                                  dataKey="value"
+                                >
+                                  {chartData.map((entry, idx) => (
+                                    <Cell key={`cell-${idx}`} fill={entry.color} />
+                                  ))}
+                                </Pie>
+                              </PieChart>
+                            </ResponsiveContainer>
+                          )}
                         </div>
-                      );
-                    })}
-                  </div>
 
-                  {/* Submit Campaign button */}
-                  <button
-                    type="submit"
-                    className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-black shadow-lg shadow-blue-500/20 transition-all uppercase tracking-wider mt-3"
-                  >
-                    Submit Campaign
-                  </button>
-                </div>
-              )}
+                        <div className="flex flex-col gap-0.5">
+                          <span className="text-[10px] font-bold text-slate-800 uppercase tracking-wider">
+                            AI Splits Config
+                          </span>
+                          <span className="text-[9px] text-slate-455 leading-relaxed font-semibold">
+                            Budget structured into sub-goal escrows. Drag to rebalance.
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* 4 Cards: Water, Education, Health, Operations */}
+                      <div className="grid grid-cols-2 gap-3">
+                        {subGoals.map((sg, idx) => {
+                          const IconComponent = ICONS[idx % ICONS.length];
+                          return (
+                            <div key={sg.id} className="p-3 rounded-xl border border-blue-100 bg-white flex flex-col gap-1.5 shadow-sm">
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-1.5 min-w-0">
+                                  <div className="p-1 rounded bg-blue-50 text-blue-600 shrink-0">
+                                    <IconComponent className="w-3.5 h-3.5" />
+                                  </div>
+                                  <span className="text-[10px] font-bold text-slate-800 truncate">{sg.name}</span>
+                                </div>
+                                <span className="text-[10px] font-black text-slate-900 shrink-0">
+                                  {sg.percentage.toFixed(0)}%
+                                </span>
+                              </div>
+
+                              <input
+                                type="range"
+                                min="0"
+                                max="100"
+                                step="0.5"
+                                value={sg.percentage}
+                                onChange={(e) => handleSliderChange(sg.id, Number(e.target.value))}
+                                className="w-full accent-blue-600 cursor-ew-resize bg-blue-100 h-1 rounded-lg outline-none"
+                              />
+                              <span className="text-[9px] text-slate-400 font-bold block text-right">
+                                RM {sg.amount.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Submit Campaign button */}
+                    <button
+                      type="submit"
+                      className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-black shadow-md hover:shadow-lg transition-all uppercase tracking-wider mt-2"
+                    >
+                      Submit Campaign
+                    </button>
+                  </div>
+                )}
+              </div>
             </form>
           </motion.div>
         ) : (

@@ -79,30 +79,31 @@ export default function NgoVerificationPage() {
   };
 
   return (
-    <div className="p-6 md:p-10 flex flex-col gap-8 max-w-2xl mx-auto font-sans text-slate-900">
+    <div className="p-4 md:p-6 flex flex-col gap-6 max-w-4xl mx-auto font-sans text-slate-900">
       {/* Page Header */}
-      <div className="border-b border-slate-100 pb-6">
-        <h1 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 to-blue-900 bg-clip-text text-transparent">
+      <div className="border-b border-slate-100 pb-4">
+        <h1 className="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 to-blue-900 bg-clip-text text-transparent">
           NGO Verification
         </h1>
-        <p className="text-sm text-slate-500 mt-1">
+        <p className="text-xs text-slate-500 mt-0.5">
           Verify NGO registry matching details and bank information for crowdfunding clearance.
         </p>
       </div>
 
       {currentStep !== "complete" && (
-        <div className="p-6 rounded-2xl bg-white border border-blue-200 shadow-sm flex flex-col gap-6">
+        <div className="p-5 rounded-2xl bg-white border border-blue-200 shadow-sm flex flex-col gap-5">
           <div className="flex items-center gap-2">
-            <Building2 className="w-5 h-5 text-blue-600" />
-            <h2 className="font-extrabold text-sm uppercase tracking-wider text-slate-800">
+            <Building2 className="w-4 h-4 text-blue-600" />
+            <h2 className="font-extrabold text-xs uppercase tracking-wider text-slate-800">
               Onboarding Registry & Bank Partner Profile
             </h2>
           </div>
 
-          <form onSubmit={handleVerify} className="flex flex-col gap-5">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <form onSubmit={handleVerify} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Left Column: Form Fields */}
+            <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                   Organization Name
                 </label>
                 <input
@@ -110,13 +111,13 @@ export default function NgoVerificationPage() {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="px-3.5 py-2 rounded-xl border border-blue-200 bg-white text-sm focus:outline-none focus:border-blue-500 text-slate-900"
+                  className="px-3.5 py-2.5 rounded-xl border border-blue-200 bg-white text-xs focus:outline-none focus:border-blue-500 text-slate-900"
                   placeholder="Helping Hands Foundation"
                 />
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                   Registration Number
                 </label>
                 <input
@@ -124,13 +125,13 @@ export default function NgoVerificationPage() {
                   required
                   value={regNum}
                   onChange={(e) => setRegNum(e.target.value)}
-                  className="px-3.5 py-2 rounded-xl border border-blue-200 bg-white text-sm focus:outline-none focus:border-blue-500 text-slate-900"
+                  className="px-3.5 py-2.5 rounded-xl border border-blue-200 bg-white text-xs focus:outline-none focus:border-blue-500 text-slate-900"
                   placeholder="ROS-5524/2018-SEL"
                 />
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                   Bank Name
                 </label>
                 <input
@@ -138,13 +139,13 @@ export default function NgoVerificationPage() {
                   required
                   value={bankName}
                   onChange={(e) => setBankName(e.target.value)}
-                  className="px-3.5 py-2 rounded-xl border border-blue-200 bg-white text-sm focus:outline-none focus:border-blue-500 text-slate-900"
+                  className="px-3.5 py-2.5 rounded-xl border border-blue-200 bg-white text-xs focus:outline-none focus:border-blue-500 text-slate-900"
                   placeholder="Malayan Banking Berhad"
                 />
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                   Account Number
                 </label>
                 <input
@@ -152,72 +153,74 @@ export default function NgoVerificationPage() {
                   required
                   value={bankAcc}
                   onChange={(e) => setBankAcc(e.target.value)}
-                  className="px-3.5 py-2 rounded-xl border border-blue-200 bg-white text-sm focus:outline-none focus:border-blue-500 text-slate-900"
+                  className="px-3.5 py-2.5 rounded-xl border border-blue-200 bg-white text-xs focus:outline-none focus:border-blue-500 text-slate-900"
                   placeholder="1234567890"
                 />
               </div>
             </div>
 
-            {/* Upload Statement drag and drop */}
-            <div className="flex flex-col gap-1">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                Upload Statement
-              </label>
-              
-              <div className="border border-dashed border-blue-200 rounded-2xl p-6 flex flex-col items-center justify-center gap-3 bg-blue-50/5 hover:bg-blue-50/15 transition-colors relative group">
-                <input
-                  type="file"
-                  accept=".pdf,image/*"
-                  onChange={handleFileChange}
-                  className="absolute inset-0 opacity-0 cursor-pointer"
-                />
+            {/* Right Column: Statement Upload & Verify Trigger */}
+            <div className="flex flex-col gap-4 justify-between">
+              <div className="flex flex-col gap-1 flex-1">
+                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                  Upload Statement
+                </label>
                 
-                <div className="p-3 bg-white rounded-xl shadow-sm border border-blue-100 text-blue-500 group-hover:scale-105 transition-transform">
-                  <Upload className="w-6 h-6" />
-                </div>
+                <div className="border border-dashed border-blue-200 rounded-2xl p-5 flex flex-col items-center justify-center gap-3 bg-blue-50/5 hover:bg-blue-50/15 transition-colors relative group h-full">
+                  <input
+                    type="file"
+                    accept=".pdf,image/*"
+                    onChange={handleFileChange}
+                    className="absolute inset-0 opacity-0 cursor-pointer"
+                  />
+                  
+                  <div className="p-2.5 bg-white rounded-xl shadow-sm border border-blue-100 text-blue-500 group-hover:scale-105 transition-transform">
+                    <Upload className="w-5 h-5" />
+                  </div>
 
-                <div className="flex flex-col items-center text-center">
-                  <span className="text-xs font-bold text-slate-800">
-                    {selectedFile ? selectedFile.name : "Drag & drop bank statement or click to browse"}
-                  </span>
-                  <span className="text-[10px] text-slate-500 mt-1 font-medium">
-                    PDF or image statements used to match ownership credentials
-                  </span>
-                </div>
+                  <div className="flex flex-col items-center text-center">
+                    <span className="text-xs font-bold text-slate-800">
+                      {selectedFile ? selectedFile.name : "Drag & drop bank statement or click to browse"}
+                    </span>
+                    <span className="text-[10px] text-slate-500 mt-1 font-medium">
+                      PDF or image statements used to match credentials
+                    </span>
+                  </div>
 
-                {!selectedFile && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      loadSampleFile();
-                    }}
-                    className="mt-2 text-[10px] font-bold uppercase tracking-wider text-white bg-blue-600 hover:bg-blue-700 px-3.5 py-2 rounded-xl transition-all shadow-md relative z-10"
-                  >
-                    Use Sample Bank Statement File
-                  </button>
-                )}
+                  {!selectedFile && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        loadSampleFile();
+                      }}
+                      className="mt-2 text-[10px] font-bold uppercase tracking-wider text-white bg-blue-600 hover:bg-blue-700 px-3.5 py-2 rounded-xl transition-all shadow-md relative z-10"
+                    >
+                      Use Sample Bank Statement File
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
 
-            {/* Submit Action */}
-            <button
-              type="submit"
-              disabled={isVerifying}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-md transition-all disabled:opacity-50 flex items-center justify-center gap-2 uppercase tracking-wider text-xs"
-            >
-              {isVerifying ? (
-                <>
-                  <RefreshCw className="w-4 h-4 animate-spin" />
-                  <span>Invoking Trust Engine...</span>
-                </>
-              ) : (
-                <>
-                  <ShieldCheck className="w-4 h-4" />
-                  <span>Verify NGO</span>
-                </>
-              )}
-            </button>
+              {/* Submit Action */}
+              <button
+                type="submit"
+                disabled={isVerifying}
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-md transition-all disabled:opacity-50 flex items-center justify-center gap-2 uppercase tracking-wider text-xs"
+              >
+                {isVerifying ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <span>Invoking Trust Engine...</span>
+                  </>
+                ) : (
+                  <>
+                    <ShieldCheck className="w-4 h-4" />
+                    <span>Verify NGO</span>
+                  </>
+                )}
+              </button>
+            </div>
           </form>
         </div>
       )}

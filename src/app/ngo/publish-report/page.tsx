@@ -65,9 +65,9 @@ export default function PublishReportPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6 md:p-10 font-sans text-slate-900">
+    <div className="min-h-screen bg-slate-50 p-4 md:p-6 font-sans text-slate-900">
       {/* Back button */}
-      <div className="max-w-2xl mx-auto mb-6">
+      <div className="max-w-4xl mx-auto mb-4">
         <Link
           href="/ngo"
           className="inline-flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-blue-600 transition-colors uppercase tracking-widest"
@@ -77,21 +77,21 @@ export default function PublishReportPage() {
         </Link>
       </div>
 
-      <div className="max-w-2xl mx-auto bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+      <div className="max-w-4xl mx-auto bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
         {/* Banner header */}
-        <div className="bg-gradient-to-r from-blue-600 to-teal-600 p-6 text-white">
-          <div className="flex items-center gap-2 mb-2">
-            <Sparkles className="w-5 h-5 text-teal-200 animate-pulse" />
-            <span className="text-xs font-bold uppercase tracking-widest text-teal-100">NGO Impact Console</span>
+        <div className="bg-gradient-to-r from-blue-600 to-teal-600 p-5 text-white">
+          <div className="flex items-center gap-2 mb-1">
+            <Sparkles className="w-4 h-4 text-teal-200 animate-pulse" />
+            <span className="text-[10px] font-bold uppercase tracking-widest text-teal-100">NGO Impact Console</span>
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Publish Social Impact Milestone</h1>
-          <p className="text-xs text-blue-100 mt-1">
+          <h1 className="text-xl font-extrabold tracking-tight">Publish Social Impact Milestone</h1>
+          <p className="text-xs text-blue-100 mt-0.5">
             Log SSM/AI audited outcome completions. Verified milestones are recorded dynamically to the public Social Impact Ledger.
           </p>
         </div>
 
         {/* Form Body / Simulation Overlay */}
-        <div className="p-6 md:p-8 relative">
+        <div className="p-5 md:p-6 relative">
           {isPublishing ? (
             <div className="py-12 flex flex-col items-center justify-center text-center gap-6">
               {publishStep === "auditing" && (
@@ -127,96 +127,101 @@ export default function PublishReportPage() {
               )}
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-5 text-xs font-semibold">
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Select Target Campaign</label>
-                <select
-                  required
-                  value={selectedCampaignId}
-                  onChange={(e) => setSelectedCampaignId(e.target.value)}
-                  className="px-3 py-2.5 rounded-lg border border-slate-200 bg-white text-slate-900 font-medium focus:outline-none focus:border-blue-500"
-                >
-                  <option value="">-- Choose Campaign --</option>
-                  {campaigns.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.title} (Raised: RM {c.raisedAmount.toLocaleString()})
-                    </option>
-                  ))}
-                </select>
-              </div>
+            <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-2 gap-6 text-xs font-semibold">
+              {/* Left Column: Campaign Select & Photo Uploader */}
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Select Target Campaign</label>
+                  <select
+                    required
+                    value={selectedCampaignId}
+                    onChange={(e) => setSelectedCampaignId(e.target.value)}
+                    className="px-3 py-2.5 rounded-lg border border-slate-200 bg-white text-slate-900 font-medium focus:outline-none focus:border-blue-500"
+                  >
+                    <option value="">-- Choose Campaign --</option>
+                    {campaigns.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.title} (Raised: RM {c.raisedAmount.toLocaleString()})
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-              {/* Mock Photo Uploader */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Upload Field Photos</label>
-                
-                {uploadedPhotos.length === 0 ? (
-                  <div className="border-2 border-dashed border-slate-200 rounded-xl p-6 flex flex-col items-center justify-center text-center gap-3 bg-slate-50 hover:bg-slate-100/50 transition-colors">
-                    <div className="p-3 rounded-full bg-slate-100 text-slate-400">
-                      <ImageIcon className="w-6 h-6" />
-                    </div>
-                    <div className="flex flex-col gap-0.5">
-                      <span className="text-xs font-bold text-slate-700">Drag & drop images here, or click to browse</span>
-                      <span className="text-[10px] text-slate-400 font-medium">Supports PNG, JPG (max 5MB)</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleLoadSamples}
-                      className="px-4 py-2 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold rounded-lg transition-colors text-[10px] uppercase tracking-wider shadow-sm mt-1"
-                    >
-                      Load Sample Field Photos
-                    </button>
-                  </div>
-                ) : (
-                  <div className="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col gap-3">
-                    <div className="grid grid-cols-2 gap-3">
-                      {uploadedPhotos.map((photo, index) => (
-                        <div key={index} className="relative h-24 rounded-lg overflow-hidden border border-slate-200 bg-white shadow-inner group">
-                          <img
-                            src={photo}
-                            alt="Uploaded field photo preview"
-                            className="w-full h-full object-cover"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => handleRemovePhoto(index)}
-                            className="absolute top-2 right-2 p-1.5 bg-black/60 hover:bg-red-600 text-white rounded-full transition-colors backdrop-blur-sm"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="flex justify-end">
+                {/* Mock Photo Uploader */}
+                <div className="flex flex-col gap-1.5 flex-1 justify-center">
+                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Upload Field Photos</label>
+                  
+                  {uploadedPhotos.length === 0 ? (
+                    <div className="border-2 border-dashed border-slate-200 rounded-xl p-5 flex flex-col items-center justify-center text-center gap-3 bg-slate-50 hover:bg-slate-100/50 transition-colors h-full min-h-[160px]">
+                      <div className="p-2.5 rounded-full bg-slate-100 text-slate-400">
+                        <ImageIcon className="w-5 h-5" />
+                      </div>
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-xs font-bold text-slate-700">Drag & drop images here, or click to browse</span>
+                        <span className="text-[10px] text-slate-400 font-medium">Supports PNG, JPG (max 5MB)</span>
+                      </div>
                       <button
                         type="button"
-                        onClick={() => setUploadedPhotos([])}
-                        className="text-[10px] font-bold text-slate-400 hover:text-red-600 uppercase tracking-wider transition-colors"
+                        onClick={handleLoadSamples}
+                        className="px-4 py-2 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold rounded-lg transition-colors text-[10px] uppercase tracking-wider shadow-sm mt-1"
                       >
-                        Reset Uploaded Photos
+                        Load Sample Field Photos
                       </button>
                     </div>
-                  </div>
-                )}
+                  ) : (
+                    <div className="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col gap-3 h-full justify-between">
+                      <div className="grid grid-cols-2 gap-3">
+                        {uploadedPhotos.map((photo, index) => (
+                          <div key={index} className="relative h-20 rounded-lg overflow-hidden border border-slate-200 bg-white shadow-inner group">
+                            <img
+                              src={photo}
+                              alt="Uploaded field photo preview"
+                              className="w-full h-full object-cover"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleRemovePhoto(index)}
+                              className="absolute top-2 right-2 p-1.5 bg-black/60 hover:bg-red-600 text-white rounded-full transition-colors backdrop-blur-sm"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => setUploadedPhotos([])}
+                          className="text-[10px] font-bold text-slate-400 hover:text-red-600 uppercase tracking-wider transition-colors"
+                        >
+                          Reset Uploaded Photos
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">SSM & AI-Audited Spend Summary</label>
-                <textarea
-                  required
-                  rows={4}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Explain how funds were matched and physical deliverables were distributed. Include vendor names, dates and matching indicators where appropriate..."
-                  className="px-3 py-2.5 rounded-lg border border-slate-200 bg-white text-slate-900 font-medium focus:outline-none focus:border-blue-500 resize-none leading-relaxed"
-                />
-              </div>
+              {/* Right Column: spend summary & Submit */}
+              <div className="flex flex-col gap-4 justify-between h-full">
+                <div className="flex flex-col gap-1.5 flex-1">
+                  <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">SSM & AI-Audited Spend Summary</label>
+                  <textarea
+                    required
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder="Explain deliverable distribution and matching vendors..."
+                    className="px-3 py-2.5 rounded-lg border border-slate-200 bg-white text-slate-900 font-medium focus:outline-none focus:border-blue-500 resize-none leading-relaxed flex-1 min-h-[160px]"
+                  />
+                </div>
 
-              <button
-                type="submit"
-                className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition-all uppercase tracking-wider text-xs mt-2"
-              >
-                Log to Immutable Impact Ledger
-              </button>
+                <button
+                  type="submit"
+                  className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition-all uppercase tracking-wider text-xs mt-2"
+                >
+                  Log to Immutable Impact Ledger
+                </button>
+              </div>
             </form>
           )}
         </div>

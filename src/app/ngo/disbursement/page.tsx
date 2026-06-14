@@ -106,18 +106,18 @@ export default function NgoDisbursementPage() {
   };
 
   return (
-    <div className="p-6 md:p-10 flex flex-col gap-8 max-w-2xl mx-auto font-sans text-slate-900">
+    <div className="p-4 md:p-6 flex flex-col gap-5 max-w-5xl mx-auto font-sans text-slate-900">
 
       {/* Header */}
-      <div className="border-b border-slate-100 pb-6">
+      <div className="border-b border-slate-100 pb-4">
         <div className="flex items-center gap-2 mb-1">
-          <Receipt className="w-5 h-5 text-blue-600" />
+          <Receipt className="w-4 h-4 text-blue-600" />
           <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">NGO Admin · Fund Release</span>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
+        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
           Fund Disbursement Request
         </h1>
-        <p className="text-sm text-slate-500 mt-1">
+        <p className="text-xs text-slate-500 mt-0.5">
           Upload a vendor quotation and purchase receipt. Gemini AI will cross-check them before releasing escrow funds.
         </p>
       </div>
@@ -130,156 +130,171 @@ export default function NgoDisbursementPage() {
         </p>
       </div>
 
-      <AnimatePresence mode="wait">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        
+        {/* Left Column: Selector & Balances */}
+        <div className="p-5 rounded-2xl bg-white border border-blue-200 shadow-sm flex flex-col gap-4">
+          <h2 className="font-extrabold text-xs uppercase tracking-wider text-slate-800 border-b border-slate-100 pb-2 mb-1">
+            Campaign Escrow Details
+          </h2>
 
-        {/* ── IDLE: Upload ────────────────────────────────── */}
-        {auditStep === "idle" && (
-          <motion.div
-            key="upload"
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -15 }}
-            className="flex flex-col gap-5"
-          >
-            <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col gap-5">
+          {/* Campaign selector */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Campaign</label>
+            <select
+              value={selectedCampaignId}
+              onChange={(e) => setSelectedCampaignId(e.target.value)}
+              className="w-full text-slate-900 bg-white border border-blue-200 rounded-xl px-3 py-2 text-xs focus:outline-none"
+            >
+              {liveCampaigns.map((c) => (
+                <option key={c.id} value={c.id}>{c.title}</option>
+              ))}
+            </select>
+          </div>
 
-              {/* Campaign selector */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Campaign</label>
-                <select
-                  value={selectedCampaignId}
-                  onChange={(e) => setSelectedCampaignId(e.target.value)}
-                  className="w-full"
-                >
-                  {liveCampaigns.map((c) => (
-                    <option key={c.id} value={c.id}>{c.title}</option>
-                  ))}
-                </select>
+          {/* Dynamic Balance Breakdown Card */}
+          {selectedCampaign && (
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col gap-3 font-semibold">
+              <div className="flex items-center justify-between">
+                <span className="text-[9px] text-slate-400 uppercase tracking-wider font-extrabold">Available Disburse Amount</span>
+                <span className="text-sm font-black text-blue-700">
+                  RM {campaignBalances.availableDisburse.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                </span>
               </div>
-
-              {/* Dynamic Balance Breakdown Card */}
-              {selectedCampaign && (
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col gap-3 font-semibold">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] text-slate-400 uppercase tracking-wider font-extrabold">Available Disburse Amount</span>
-                    <span className="text-base font-black text-blue-700">
-                      RM {campaignBalances.availableDisburse.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-200">
-                    <div className="flex flex-col gap-0.5">
-                      <span className="text-[9px] text-slate-400 uppercase tracking-wider font-extrabold">Escrow Wallet (Online)</span>
-                      <span className="text-xs font-black text-slate-700">
-                        RM {campaignBalances.remainingOnline.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                      </span>
-                    </div>
-                    <div className="flex flex-col gap-0.5">
-                      <span className="text-[9px] text-slate-400 uppercase tracking-wider font-extrabold">Offline Cash (Liability)</span>
-                      <span className="text-xs font-black text-amber-700">
-                        RM {campaignBalances.remainingOffline.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Purpose */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Purpose / Description</label>
-                <input
-                  type="text"
-                  value={purpose}
-                  onChange={(e) => setPurpose(e.target.value)}
-                  placeholder="e.g. Purchase of HDPE pipes from Borneo Build Supplies"
-                />
-              </div>
-
-              {/* Requested Invoice Amount */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Requested Invoice Amount (RM)</label>
-                <input
-                  type="number"
-                  required
-                  value={requestAmount}
-                  onChange={(e) => setRequestAmount(Math.max(0, Number(e.target.value)))}
-                  placeholder="e.g. 10000"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs focus:outline-none focus:border-blue-500 text-slate-900 font-bold"
-                />
-                {requestAmount > campaignBalances.availableDisburse && (
-                  <div className="flex items-center gap-1.5 p-3 rounded-xl bg-rose-55 border border-rose-200 text-[10px] text-rose-800 font-bold uppercase tracking-wider mt-1">
-                    <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600" />
-                    <span>Amount exceeds available campaign disburse balance!</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Quotation upload */}
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0">1</span>
-                  <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">Upload Vendor Quotation</span>
-                </div>
-                <div className="border border-dashed border-slate-300 rounded-xl p-5 flex flex-col items-center gap-2 bg-slate-50 hover:bg-blue-50/30 hover:border-blue-300 transition-colors relative group cursor-pointer">
-                  <input
-                    type="file"
-                    accept=".pdf,image/*,.xlsx"
-                    onChange={(e) => { if (e.target.files?.[0]) setQuotationFile(e.target.files[0]); }}
-                    className="absolute inset-0 opacity-0 cursor-pointer"
-                  />
-                  <Upload className="w-5 h-5 text-slate-400 group-hover:text-blue-500 transition-colors" />
-                  <span className="text-xs font-semibold text-slate-600">
-                    {quotationFile
-                      ? <span className="text-blue-600 font-bold">{quotationFile.name}</span>
-                      : "Drag & drop or click to browse"}
+              <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-200">
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-[9px] text-slate-400 uppercase tracking-wider font-extrabold">Escrow Wallet (Online)</span>
+                  <span className="text-xs font-black text-slate-700">
+                    RM {campaignBalances.remainingOnline.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                   </span>
-                  <span className="text-[10px] text-slate-400">PDF, Excel or image</span>
                 </div>
-              </div>
-
-              {/* Receipt upload */}
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0">2</span>
-                  <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">Upload Purchase Receipt</span>
-                </div>
-                <div className="border border-dashed border-slate-300 rounded-xl p-5 flex flex-col items-center gap-2 bg-slate-50 hover:bg-blue-50/30 hover:border-blue-300 transition-colors relative group cursor-pointer">
-                  <input
-                    type="file"
-                    accept=".pdf,image/*"
-                    onChange={(e) => { if (e.target.files?.[0]) setReceiptFile(e.target.files[0]); }}
-                    className="absolute inset-0 opacity-0 cursor-pointer"
-                  />
-                  <Upload className="w-5 h-5 text-slate-400 group-hover:text-blue-500 transition-colors" />
-                  <span className="text-xs font-semibold text-slate-600">
-                    {receiptFile
-                      ? <span className="text-blue-600 font-bold">{receiptFile.name}</span>
-                      : "Drag & drop or click to browse"}
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-[9px] text-slate-400 uppercase tracking-wider font-extrabold">Offline Cash (Liability)</span>
+                  <span className="text-xs font-black text-amber-700">
+                    RM {campaignBalances.remainingOffline.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                   </span>
-                  <span className="text-[10px] text-slate-400">PDF or image</span>
                 </div>
               </div>
-
-              {/* Sample helper */}
-              {!quotationFile && (
-                <button
-                  onClick={loadSampleFiles}
-                  className="w-full py-2.5 bg-slate-50 border border-slate-200 text-slate-700 font-bold rounded-xl text-xs uppercase tracking-wider transition-colors hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700"
-                >
-                  Load Sample Documents (Demo)
-                </button>
-              )}
-
-              <button
-                onClick={handleRunAudit}
-                disabled={!quotationFile || !receiptFile || requestAmount <= 0 || requestAmount > campaignBalances.availableDisburse}
-                className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs uppercase tracking-wider shadow-md shadow-blue-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
-              >
-                <Sparkles className="w-4 h-4" />
-                Submit for AI Audit
-              </button>
             </div>
-          </motion.div>
-        )}
+          )}
+
+          {/* Purpose */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Purpose / Description</label>
+            <input
+              type="text"
+              value={purpose}
+              onChange={(e) => setPurpose(e.target.value)}
+              className="px-3.5 py-2 rounded-xl border border-blue-200 bg-white text-xs focus:outline-none focus:border-blue-500 text-slate-900"
+              placeholder="e.g. Purchase of HDPE pipes from Borneo Build Supplies"
+            />
+          </div>
+
+          {/* Requested Invoice Amount */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Requested Invoice Amount (RM)</label>
+            <input
+              type="number"
+              required
+              value={requestAmount}
+              onChange={(e) => setRequestAmount(Math.max(0, Number(e.target.value)))}
+              placeholder="e.g. 10000"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-blue-200 bg-white text-xs focus:outline-none focus:border-blue-500 text-slate-900 font-bold"
+            />
+            {requestAmount > campaignBalances.availableDisburse && (
+              <div className="flex items-center gap-1.5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-[10px] text-rose-800 font-bold uppercase tracking-wider mt-1">
+                <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600" />
+                <span>Amount exceeds available campaign disburse balance!</span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Right Column: Dynamic audit workflow step */}
+        <div className="w-full">
+          <AnimatePresence mode="wait">
+
+            {/* ── IDLE: Upload ────────────────────────────────── */}
+            {auditStep === "idle" && (
+              <motion.div
+                key="upload"
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -15 }}
+                className="flex flex-col gap-5"
+              >
+                <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col gap-4">
+                  <h2 className="font-extrabold text-xs uppercase tracking-wider text-slate-800 border-b border-slate-100 pb-2 mb-1">
+                    Upload Verification Scans
+                  </h2>
+
+                  {/* Quotation upload */}
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-[9px] font-bold shrink-0">1</span>
+                      <span className="text-[10px] font-bold text-slate-800 uppercase tracking-wider">Upload Vendor Quotation</span>
+                    </div>
+                    <div className="border border-dashed border-slate-300 rounded-xl p-4 flex flex-col items-center gap-1.5 bg-slate-50 hover:bg-blue-50/30 hover:border-blue-300 transition-colors relative group cursor-pointer text-center">
+                      <input
+                        type="file"
+                        accept=".pdf,image/*,.xlsx"
+                        onChange={(e) => { if (e.target.files?.[0]) setQuotationFile(e.target.files[0]); }}
+                        className="absolute inset-0 opacity-0 cursor-pointer"
+                      />
+                      <Upload className="w-4 h-4 text-slate-400 group-hover:text-blue-500 transition-colors" />
+                      <span className="text-[11px] font-semibold text-slate-605 truncate max-w-full">
+                        {quotationFile
+                          ? <span className="text-blue-600 font-bold">{quotationFile.name}</span>
+                          : "Select or drop quotation document"}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Receipt upload */}
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-[9px] font-bold shrink-0">2</span>
+                      <span className="text-[10px] font-bold text-slate-800 uppercase tracking-wider">Upload Purchase Receipt</span>
+                    </div>
+                    <div className="border border-dashed border-slate-300 rounded-xl p-4 flex flex-col items-center gap-1.5 bg-slate-50 hover:bg-blue-50/30 hover:border-blue-300 transition-colors relative group cursor-pointer text-center">
+                      <input
+                        type="file"
+                        accept=".pdf,image/*"
+                        onChange={(e) => { if (e.target.files?.[0]) setReceiptFile(e.target.files[0]); }}
+                        className="absolute inset-0 opacity-0 cursor-pointer"
+                      />
+                      <Upload className="w-4 h-4 text-slate-400 group-hover:text-blue-500 transition-colors" />
+                      <span className="text-[11px] font-semibold text-slate-605 truncate max-w-full">
+                        {receiptFile
+                          ? <span className="text-blue-600 font-bold">{receiptFile.name}</span>
+                          : "Select or drop receipt scan"}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Sample helper */}
+                  {!quotationFile && (
+                    <button
+                      type="button"
+                      onClick={loadSampleFiles}
+                      className="w-full py-2 bg-slate-50 border border-slate-200 text-slate-700 font-bold rounded-xl text-[10px] uppercase tracking-wider transition-colors hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700"
+                    >
+                      Load Sample Documents (Demo)
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={handleRunAudit}
+                    disabled={!quotationFile || !receiptFile || requestAmount <= 0 || requestAmount > campaignBalances.availableDisburse}
+                    className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs uppercase tracking-wider shadow-md shadow-blue-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed mt-1"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    Submit for AI Audit
+                  </button>
+                </div>
+              </motion.div>
+            )}
 
         {/* ── PROCESSING ──────────────────────────────────── */}
         {auditStep === "processing" && (
@@ -504,6 +519,8 @@ export default function NgoDisbursementPage() {
           </motion.div>
         )}
       </AnimatePresence>
+        </div>
+      </div>
     </div>
   );
 }

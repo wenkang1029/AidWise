@@ -26,6 +26,7 @@ interface BatchRow {
 export default function NgoBatchEntryPage() {
   const { campaigns, addOfflineCashBatch } = useMockData();
   const [selectedCampaignId, setSelectedCampaignId] = useState("");
+  const [showSyncModal, setShowSyncModal] = useState(false);
 
   const liveCampaigns = useMemo(() => {
     return campaigns.filter(c => c.status === "LIVE");
@@ -109,6 +110,7 @@ export default function NgoBatchEntryPage() {
 
     setIsSyncing(true);
     setSyncStatus("processing");
+    setShowSyncModal(true);
     setSyncErrors([]);
 
     // Simulating row-by-row AI OCR validation checks
@@ -316,9 +318,9 @@ export default function NgoBatchEntryPage() {
           </div>
         </div>
 
-        {/* Sync Log Monitor (Col span 1) */}
+        {/* Right Column: Fund Breakdown & Liability (Col span 1) */}
         <div className="flex flex-col gap-6">
-          {selectedCampaign && campaignStats && (
+          {selectedCampaign && campaignStats ? (
             <div className="p-6 rounded-2xl bg-white border border-blue-200 shadow-sm flex flex-col gap-4">
               <h2 className="font-extrabold text-xs uppercase tracking-wider text-slate-400 flex items-center gap-2 pb-2 border-b border-slate-100">
                 <Coins className="w-4 h-4 text-blue-500" />
@@ -380,70 +382,126 @@ export default function NgoBatchEntryPage() {
                 Offline cash batch entries are logged as physical cash liabilities. Under the Cash-First Drawdown protocol, future disbursements will draw from this offline liability first before releasing any digital escrow funds.
               </div>
             </div>
+          ) : (
+            <div className="p-6 rounded-2xl bg-white border border-blue-100 shadow-sm flex flex-col items-center justify-center text-center p-8 min-h-[200px] text-slate-400 gap-3">
+              <Info className="w-8 h-8 text-blue-500/70" />
+              <p className="text-xs font-medium">
+                Select an active campaign on the left to load escrow fund breakdown and offline liability diagnostics.
+              </p>
+            </div>
           )}
-
-          <div className="p-6 rounded-2xl bg-white border border-blue-200 shadow-sm min-h-[350px] flex flex-col">
-            <h2 className="font-extrabold text-xs uppercase tracking-wider text-slate-400 mb-4 flex items-center gap-2 pb-2 border-b border-slate-100">
-              <Coins className="w-4 h-4 text-blue-500" />
-              Event Cash Sync Monitor
-            </h2>
-
-            <div className="flex-1 overflow-y-auto no-scrollbar font-mono text-[10px] leading-relaxed flex flex-col gap-3 justify-center">
-              {syncStatus === "idle" && (
-                <div className="text-center text-slate-400 my-auto italic">
-                  Awaiting batch cash submission to verify physical receipt carbon copies.
-                </div>
-              )}
-
-              {syncStatus === "processing" && (
-                <div className="my-auto flex flex-col items-center gap-3">
-                  <RefreshCw className="w-8 h-8 text-blue-500 animate-spin" />
-                  <span className="font-bold text-blue-600 animate-pulse">
-                    Row {syncRowIndex + 1} of {rows.filter(r => r.donorName || r.amount).length} OCR Audit Checking...
-                  </span>
-                </div>
-              )}
-
-              {syncStatus === "success" && (
-                <div className="my-auto flex flex-col items-center text-center gap-3 bg-teal-50 border border-teal-200 p-4 rounded-xl text-teal-800">
-                  <CheckCircle2 className="w-8 h-8 text-teal-600" />
-                  <span className="font-bold">Sync Complete</span>
-                  <p className="text-[10px] text-slate-655 leading-normal mt-1 font-semibold">
-                    All cash entries matched. Campaign progress bars have updated. Pledges are recorded as "Manually recorded" in the public directory list.
-                  </p>
-                </div>
-              )}
-
-              {syncStatus === "error" && (
-                <div className="my-auto flex flex-col gap-3 bg-rose-50 border border-rose-200 p-4 rounded-xl text-rose-800">
-                  <div className="flex items-center gap-2 text-rose-600">
-                    <XCircle className="w-6 h-6 shrink-0" />
-                    <span className="font-bold">Sync Validation Error</span>
-                  </div>
-                  <div className="flex flex-col gap-1.5 text-slate-700 font-semibold">
-                    {syncErrors.map((err, errIdx) => (
-                      <div key={errIdx} className="flex items-start gap-1">
-                        <AlertCircle className="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5" />
-                        <span>{err}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <p className="text-[9px] text-slate-500 leading-normal border-t border-rose-200 pt-2 font-semibold">
-                    Batch entries are atomic. Fix the mismatch rows and click Sync again to update.
-                  </p>
-                </div>
-              )}
-            </div>
-
-            <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100 text-[10px] text-slate-700 mt-4 leading-relaxed font-semibold">
-              <Info className="w-4 h-4 text-blue-500 shrink-0 mb-1" />
-              <span>
-                To eliminate data entry loopholes, batch entry requires physical receipt scans. These are validated asynchronously against amount inputs.
-              </span>
-            </div>
-          </div>
         </div>
       </div>
+
+      {/* ── Event Cash Sync Monitor Modal ───────────────── */}
+      <AnimatePresence>
+        {showSyncModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn"
+          >
+            <motion.div
+              initial={{ scale: 0.95, y: 15 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.95, y: 15 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6 flex flex-col gap-5"
+            >
+              <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                <Coins className="w-5 h-5 text-blue-600" />
+                <div>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Sync Action</span>
+                  <h3 className="text-sm font-black text-slate-900">Event Cash Sync Monitor</h3>
+                </div>
+              </div>
+
+              <div className="min-h-[160px] flex flex-col justify-center">
+                {syncStatus === "processing" && (
+                  <div className="flex flex-col items-center justify-center gap-4 text-center">
+                    <RefreshCw className="w-10 h-10 text-blue-600 animate-spin" />
+                    <div>
+                      <span className="text-xs font-bold text-blue-600 animate-pulse uppercase tracking-wider block">
+                        AI OCR Check Running
+                      </span>
+                      <p className="text-sm font-black text-slate-900 mt-1">
+                        Row {syncRowIndex + 1} of {rows.filter(r => r.donorName || r.amount).length}
+                      </p>
+                      <p className="text-xs text-slate-500 mt-0.5">Validating physical receipt scans...</p>
+                    </div>
+                  </div>
+                )}
+
+                {syncStatus === "success" && (
+                  <div className="flex flex-col items-center text-center gap-4 text-teal-800">
+                    <div className="p-3 bg-teal-50 border border-teal-100 rounded-full text-teal-600">
+                      <CheckCircle2 className="w-8 h-8" />
+                    </div>
+                    <div>
+                      <span className="text-sm font-extrabold text-teal-800 uppercase tracking-wider block">Sync Completed Successfully</span>
+                      <p className="text-xs text-slate-500 mt-1.5 leading-relaxed font-semibold">
+                        All cash pledges have been successfully verified and added. The campaign's Fund Breakdown and Offline cash liability have been updated.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {syncStatus === "error" && (
+                  <div className="flex flex-col gap-3 text-rose-800">
+                    <div className="flex items-center gap-2 border-b border-rose-100 pb-2">
+                      <XCircle className="w-5 h-5 text-rose-600 shrink-0" />
+                      <span className="text-xs font-bold uppercase tracking-wider">OCR Sync Validation Mismatches</span>
+                    </div>
+                    <div className="flex flex-col gap-2 max-h-48 overflow-y-auto pr-1">
+                      {syncErrors.map((err, errIdx) => (
+                        <div key={errIdx} className="flex items-start gap-2 text-xs text-slate-700 bg-rose-50/50 p-2.5 rounded-xl border border-rose-100/60 font-semibold font-sans">
+                          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                          <span>{err}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="text-[10px] text-slate-500 leading-normal border-t border-rose-100 pt-2 font-medium">
+                      All row entries are atomic. Fix the receipt date/amount inconsistencies and re-submit.
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Confirm / Action button */}
+              <div className="border-t border-slate-100 pt-4 flex gap-3">
+                {syncStatus === "processing" ? (
+                  <button
+                    disabled
+                    className="w-full py-3 bg-slate-100 border border-slate-200 text-slate-400 rounded-xl text-xs font-bold uppercase tracking-wider cursor-not-allowed"
+                  >
+                    Processing...
+                  </button>
+                ) : syncStatus === "success" ? (
+                  <button
+                    onClick={() => {
+                      setShowSyncModal(false);
+                      setSyncStatus("idle");
+                    }}
+                    className="w-full py-3 bg-green-600 hover:bg-green-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-md shadow-green-500/10 cursor-pointer"
+                  >
+                    Confirm &amp; Done
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => {
+                      setShowSyncModal(false);
+                    }}
+                    className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-md shadow-blue-500/10 cursor-pointer"
+                  >
+                    Close &amp; Fix Errors
+                  </button>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
